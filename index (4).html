@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bridgewell Table · Template</title>
+<style>
+:root{
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  /* Per-module accent — overridden at runtime from TABLE.theme.accent (see boot()) */
+  --accent:#4F81BD;
+  --accent-hover:#3a6da8;
+  --accent-focus:#7ab0e0;
+  --accent-soft:rgba(79,129,189,.07);
+  --accent-soft2:rgba(79,129,189,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0d1424}
+body{font-family:var(--font-sans);display:flex;align-items:flex-start;justify-content:center;min-height:100vh}
+#app{width:100%;max-width:920px;min-height:580px;font-family:var(--font-sans);background:#1a2744;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;border-radius:4px}
+.screen{display:none;width:100%;min-height:580px}
+.screen.active{display:flex}
+
+/* AVERY SCREENS */
+.avery-screen{flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1.5rem;text-align:center;background:#1a2744;min-height:580px}
+.avery-photo{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--accent);margin:0 auto 1rem;display:block}
+.avery-photo-ph{width:90px;height:90px;border-radius:50%;background:#2d3f6e;border:3px solid var(--accent);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;color:#a0b4cc;font-size:.7rem;text-align:center}
+.avery-label{color:#a0b4cc;font-size:.75rem;letter-spacing:.06em;margin-bottom:.2rem}
+.avery-title{color:#fff;font-size:1.15rem;font-weight:600;margin-bottom:.2rem}
+.avery-sub{color:#7a90b0;font-size:.8rem;margin-bottom:1.2rem}
+.avery-quote{color:#d0dcea;font-size:.9rem;line-height:1.8;max-width:500px;margin:0 auto .9rem;font-style:italic}
+.avery-body{color:#b0c4d8;font-size:.83rem;line-height:1.75;max-width:500px;margin:0 auto 1.5rem}
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:.65rem 1.8rem;font-size:.9rem;cursor:pointer;font-weight:500;transition:background .15s}
+.btn-primary:hover,.btn-primary:focus{background:var(--accent-hover);outline:2px solid var(--accent-focus);outline-offset:2px}
+
+/* AUDIO BAR */
+.audio-wrap{display:flex;align-items:center;gap:.6rem;max-width:360px;margin:0 auto 1.1rem}
+.audio-play{width:32px;height:32px;border-radius:50%;background:var(--accent);border:2px solid transparent;cursor:pointer;color:#fff;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.audio-play:hover,.audio-play:focus{background:var(--accent-hover);outline:2px solid var(--accent-focus);outline-offset:2px}
+.audio-track{flex:1;height:4px;background:rgba(255,255,255,.15);border-radius:2px;cursor:pointer;position:relative}
+.audio-fill{height:100%;background:var(--accent);border-radius:2px;width:0%;transition:width .25s linear}
+.audio-time{color:#7a90b0;font-size:.7rem;min-width:34px;text-align:right}
+.audio-error{color:#e07a7a;font-size:.72rem;margin-top:.3rem;display:none}
+.transcript-btn{background:none;border:1px solid #3a5070;color:#7a90b0;border-radius:6px;padding:.3rem .7rem;font-size:.72rem;cursor:pointer;margin-top:.4rem}
+.transcript-btn:hover,.transcript-btn:focus{border-color:var(--accent);color:#a0c0e0;outline:2px solid var(--accent);outline-offset:2px}
+.transcript-box{background:#0d1a30;border:1px solid #2d3f6e;border-radius:6px;padding:.75rem 1rem;font-size:.78rem;color:#b0c4d8;line-height:1.65;max-width:500px;margin:.5rem auto 0;text-align:left;display:none}
+
+/* HUB */
+.hub-screen{flex-direction:column;align-items:center;justify-content:center;padding:1.8rem 1rem;background:#1a2744;min-height:580px;position:relative}
+.hub-title{color:#fff;font-size:1rem;font-weight:600;margin-bottom:.25rem}
+.hub-sub{color:#7a90b0;font-size:.78rem;margin-bottom:.9rem;text-align:center}
+.prog-wrap{width:100%;max-width:500px;height:5px;background:#2d3f6e;border-radius:3px;margin-bottom:.35rem}
+.prog-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .4s}
+.prog-label{color:#7a90b0;font-size:.72rem;margin-bottom:1.4rem}
+.char-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem;width:100%;max-width:640px}
+@media(max-width:600px){.char-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:380px){.char-grid{grid-template-columns:repeat(2,1fr)}}
+.char-card{border-radius:10px;padding:.85rem .5rem;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s;border:2px solid transparent;position:relative}
+.char-card:hover:not(.done),.char-card:focus:not(.done){transform:translateY(-3px);box-shadow:0 4px 12px rgba(0,0,0,.4);outline:none}
+.char-card:focus:not(.done){outline:2px solid #fff;outline-offset:2px}
+.char-card.done{opacity:.5;cursor:default}
+.char-avatar{width:48px;height:48px;border-radius:50%;margin:0 auto .45rem;object-fit:cover;border:2px solid rgba(255,255,255,.25);display:block}
+.char-avatar-ph{width:48px;height:48px;border-radius:50%;margin:0 auto .45rem;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;font-size:.85rem;border:2px solid rgba(255,255,255,.2)}
+.char-name{font-size:.74rem;font-weight:600;color:#fff}
+.char-role{font-size:.63rem;color:rgba(255,255,255,.5);margin-top:.1rem;line-height:1.3}
+.done-badge{position:absolute;top:5px;right:5px;width:16px;height:16px;border-radius:50%;background:var(--accent);color:#fff;font-size:.6rem;display:flex;align-items:center;justify-content:center}
+.reset-btn{margin-top:1.5rem;background:none;border:1px solid #3a5070;color:#7a90b0;border-radius:6px;padding:.4rem 1rem;font-size:.75rem;cursor:pointer}
+.reset-btn:hover,.reset-btn:focus{border-color:var(--accent);color:#a0c0e0;outline:2px solid var(--accent);outline-offset:2px}
+.debrief-btn{position:absolute;right:1.1rem;bottom:1.1rem;background:#2d3f6e;color:#fff;border:1px solid #43578a;border-radius:8px;padding:.5rem 1rem;font-size:.78rem;font-weight:500;cursor:pointer}
+.debrief-btn:hover{background:#37487a}
+
+/* SPLIT SCREENS */
+.split-screen{flex-direction:row;min-height:580px}
+@media(max-width:700px){.split-screen{flex-direction:column}}
+.s-left{flex:0 0 48%;position:relative;overflow:hidden;background:#0d1520;min-height:280px}
+@media(max-width:700px){.s-left{flex:0 0 220px}}
+.s-left-img{width:100%;height:100%;object-fit:cover;display:block}
+.s-left-color{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem}
+.char-portrait{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.3);margin-bottom:1rem;display:block}
+.char-portrait-ph{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:1.4rem;border:3px solid rgba(255,255,255,.3);margin-bottom:1rem}
+.char-name-large{color:#fff;font-size:1.1rem;font-weight:600;margin-bottom:.2rem}
+.char-role-large{color:rgba(255,255,255,.6);font-size:.78rem}
+
+.bubble{position:absolute;top:.9rem;left:.9rem;right:.9rem;background:rgba(15,25,50,.88);border-left:3px solid var(--accent);color:#d0dcea;border-radius:8px;padding:.6rem .8rem;font-size:.76rem;line-height:1.5;font-style:italic;max-width:240px}
+.family-flag{position:absolute;bottom:.8rem;left:.8rem;background:rgba(150,70,10,.9);border-radius:7px;padding:.5rem .7rem;font-size:.71rem;color:#fff;line-height:1.4;max-width:240px}
+.family-flag strong{display:block;font-size:.65rem;letter-spacing:.04em;margin-bottom:.12rem;opacity:.85}
+
+.s-right{flex:1;background:#edf0f4;padding:1.2rem 1.1rem;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto}
+.scene-ctx{font-size:.79rem;color:#444;line-height:1.6;margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px solid #ced3dc}
+.q-label{font-size:.68rem;font-weight:600;color:#888;letter-spacing:.05em;margin-bottom:.3rem;text-transform:uppercase}
+.q-text{font-size:.86rem;font-weight:600;color:#1a2744;line-height:1.5;margin-bottom:.85rem}
+.choices{display:flex;flex-direction:column;gap:.55rem}
+.choice-btn{display:flex;align-items:flex-start;gap:.6rem;background:none;border:2px solid transparent;border-radius:6px;cursor:pointer;text-align:left;padding:.35rem .4rem;transition:border-color .15s}
+.choice-btn:hover,.choice-btn:focus-visible{border-color:var(--accent);outline:none;background:var(--accent-soft)}
+.choice-btn.selected{border-color:var(--accent);background:var(--accent-soft2)}
+.cbullet{width:24px;height:24px;min-width:24px;border-radius:50%;background:#9ab0cc;transition:background .15s;margin-top:1px;flex-shrink:0}
+.choice-btn:hover .cbullet,.choice-btn:focus-visible .cbullet{background:var(--accent)}
+.choice-btn.selected .cbullet{background:var(--accent);box-shadow:inset 0 0 0 3px #fff}
+.ctext{font-size:.8rem;color:#222;line-height:1.5}
+
+/* CHAR INTRO SCREEN */
+.char-intro-screen{flex-direction:row;min-height:580px}
+@media(max-width:700px){.char-intro-screen{flex-direction:column}}
+.ci-audio-bar{position:absolute;bottom:0;left:0;right:0;background:rgba(15,25,50,.92);border-top:2px solid;padding:.6rem .9rem;display:flex;align-items:center;gap:.6rem}
+.ci-play{width:26px;height:26px;border-radius:50%;border:none;cursor:pointer;color:#fff;font-size:.72rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ci-play:hover,.ci-play:focus{opacity:.85;outline:2px solid #fff;outline-offset:2px}
+.ci-track{flex:1;height:3px;background:rgba(255,255,255,.2);border-radius:2px;cursor:pointer}
+.ci-fill{height:100%;border-radius:2px;width:0%}
+.ci-time{color:rgba(255,255,255,.45);font-size:.66rem;min-width:28px}
+
+/* FEEDBACK */
+.fb-screen{flex-direction:row;min-height:580px}
+@media(max-width:700px){.fb-screen{flex-direction:column}}
+.fb-left{flex:0 0 48%;position:relative;overflow:hidden;background:#0d1520;min-height:240px}
+@media(max-width:700px){.fb-left{flex:0 0 200px}}
+.fb-left-img{width:100%;height:100%;object-fit:cover;display:block}
+.fb-left-color{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.consequence-banner{position:absolute;bottom:0;left:0;right:0;background:rgba(120,20,20,.92);padding:.7rem .9rem;font-size:.74rem;color:#fff;line-height:1.5}
+.consequence-banner strong{display:block;font-size:.64rem;letter-spacing:.04em;margin-bottom:.12rem}
+.avery-interrupt{position:absolute;bottom:0;left:0;right:0;background:rgba(15,25,50,.94);border-top:2px solid var(--accent);padding:.7rem .9rem;font-size:.74rem;color:#d0dcea;line-height:1.5;font-style:italic}
+.avery-interrupt strong{display:block;font-size:.64rem;color:var(--accent);letter-spacing:.04em;margin-bottom:.12rem;font-style:normal}
+.fb-right{flex:1;background:#edf0f4;padding:1.2rem 1.1rem;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto}
+.fb-chosen{font-size:.8rem;color:#333;font-weight:500;margin-bottom:.6rem;line-height:1.5;padding:.5rem .7rem;background:#dde2eb;border-radius:6px;border-left:3px solid #9ab0cc}
+.fb-chosen.correct{background:#e7f2da;border-left:4px solid #2f7d1f;color:#234016}
+.fb-chosen.wrong{background:#f7dede;border-left:4px solid #c0392b;color:#5a1f18}
+.fb-chosen.wrong::before{content:'\2717  INCORRECT';display:block;font-size:.6rem;font-weight:700;letter-spacing:.06em;color:#c0392b;margin-bottom:.25rem}
+.fb-chosen.correct::before{content:'\2713  CORRECT';display:block;font-size:.6rem;font-weight:700;letter-spacing:.06em;color:#2f7d1f;margin-bottom:.25rem}
+.fb-lbl{font-size:.68rem;font-weight:600;color:#888;letter-spacing:.05em;margin-bottom:.22rem;text-transform:uppercase}
+.fb-text{font-size:.8rem;color:#333;line-height:1.6;margin-bottom:.7rem}
+.fb-takeaway{font-size:.8rem;font-weight:600;font-style:italic;color:#1D3D0F;line-height:1.6;margin-bottom:.9rem;padding:.5rem .7rem;border-left:3px solid #1D3D0F;background:#eaf3de;border-radius:0 6px 6px 0}
+.fb-actions{display:flex;flex-direction:column;gap:.45rem}
+.fb-btn{display:flex;align-items:center;gap:.6rem;background:none;border:2px solid transparent;border-radius:6px;cursor:pointer;padding:.25rem .35rem;transition:border-color .15s}
+.fb-btn:hover,.fb-btn:focus-visible{border-color:var(--accent);outline:none;background:var(--accent-soft)}
+.fbullet{width:24px;height:24px;min-width:24px;border-radius:50%;background:#9ab0cc;transition:background .15s;flex-shrink:0}
+.fb-btn:hover .fbullet,.fb-btn:focus-visible .fbullet{background:var(--accent)}
+.fb-btn-text{font-size:.8rem;color:#222}
+
+/* LIVE REGION */
+#live-region{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* EXIT */
+.exit-screen{flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1.5rem;text-align:center;background:#1a2744;min-height:580px}
+.exit-ring{width:68px;height:68px;border-radius:50%;border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;color:var(--accent);font-size:1.5rem}
+</style>
+</head>
+<body>
+
+<div id="app" role="main">
+<div aria-live="polite" aria-atomic="true" id="live-region"></div>
+
+<!-- INTRO (text filled by boot() from TABLE) -->
+<div class="screen avery-screen active" id="screen-intro" role="region" aria-label="Course introduction">
+  <img class="avery-photo" id="intro-avery-photo" src="assets/avery.png" alt="Dr. Patricia Avery" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+  <div class="avery-photo-ph" style="display:none">DA</div>
+  <div class="avery-label" id="intro-avery-label"></div>
+  <div class="avery-title" id="intro-title"></div>
+  <div class="avery-sub" id="intro-sub"></div>
+  <div class="audio-wrap" id="aw-intro">
+    <button class="audio-play" id="btn-avery_intro" onclick="toggleAudio('avery_intro')" aria-label="Play Dr. Avery introduction">▶</button>
+    <div class="audio-track" role="progressbar" aria-label="Audio progress" onclick="seekAudio(event,'avery_intro')"><div class="audio-fill" id="fill-avery_intro"></div></div>
+    <span class="audio-time" id="time-avery_intro" aria-live="off">0:00</span>
+  </div>
+  <div class="audio-error" id="err-avery_intro">Audio unavailable — read transcript below</div>
+  <button class="transcript-btn" onclick="toggleTranscript('tr-intro')" aria-expanded="false" aria-controls="tr-intro">Show transcript</button>
+  <div class="transcript-box" id="tr-intro" role="note"></div>
+  <div class="avery-quote" id="intro-quote" style="margin-top:.9rem"></div>
+  <div class="avery-body" id="intro-body"></div>
+  <button class="btn-primary" id="intro-enter" onclick="showHub()" style="margin-top:.5rem">Enter the room →</button>
+</div>
+
+<!-- HUB (title/sub + cards filled by boot()) -->
+<div class="screen hub-screen" id="screen-hub" role="region" aria-label="Character selection">
+  <div class="hub-title" id="hub-title"></div>
+  <div class="hub-sub" id="hub-sub"></div>
+  <div class="prog-wrap"><div class="prog-fill" id="prog"></div></div>
+  <div class="prog-label" id="prog-label" aria-live="polite">0 of 5 perspectives completed</div>
+  <div class="char-grid" id="char-grid" role="list"></div>
+  <button class="reset-btn" onclick="confirmReset()" aria-label="Reset simulation and start over">↺ Start over</button>
+  <button class="debrief-btn" onclick="show('screen-exit')" aria-label="Skip to Dr. Avery's debrief and finish">Dr. Avery's debrief →</button>
+</div>
+
+<!-- CHAR INTRO -->
+<div class="screen char-intro-screen" id="screen-char-intro" role="region" aria-label="Character introduction">
+  <div class="s-left" id="ci-left">
+    <div class="s-left-color" id="ci-color-panel">
+      <img class="char-portrait" id="ci-portrait" alt="" onerror="this.style.display='none';document.getElementById('ci-portrait-ph').style.display='flex'">
+      <div class="char-portrait-ph" id="ci-portrait-ph" style="display:none"></div>
+      <div class="char-name-large" id="ci-name-large"></div>
+      <div class="char-role-large" id="ci-role-large"></div>
+    </div>
+    <div class="ci-audio-bar" id="ci-bar">
+      <button class="ci-play" id="ci-play-btn" onclick="toggleAudio('char_intro')" aria-label="Play character introduction audio">▶</button>
+      <div class="ci-track" onclick="seekAudio(event,'char_intro')" aria-label="Audio seek bar"><div class="ci-fill" id="fill-char_intro"></div></div>
+      <span class="ci-time" id="time-char_intro">0:00</span>
+    </div>
+  </div>
+  <div class="s-right">
+    <div>
+      <div class="q-label" id="ci-role-label"></div>
+      <div class="q-text" id="ci-intro-text" style="font-size:.95rem;line-height:1.75;color:#1a2744;font-weight:400"></div>
+      <div class="audio-error" id="err-char_intro" style="color:#c05050;font-size:.74rem;margin-top:.5rem">Audio unavailable</div>
+      <button class="transcript-btn" id="ci-transcript-btn" onclick="toggleTranscript('tr-char')" aria-expanded="false" aria-controls="tr-char" style="margin-top:.6rem">Show transcript</button>
+      <div class="transcript-box" id="tr-char" role="note" style="margin-top:.5rem"></div>
+    </div>
+    <div style="margin-top:1.2rem">
+      <button class="btn-primary" style="background:#1a2744;font-size:.83rem" onclick="goToQ1()">Begin scenario →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Q1 -->
+<div class="screen split-screen" id="screen-q1" role="region" aria-label="Question 1">
+  <div class="s-left">
+    <img class="s-left-img" id="q1-scene-img" alt="" onerror="this.style.display='none';document.getElementById('q1-color-panel').style.display='flex'">
+    <video class="s-left-img" id="q1-scene-vid" style="display:none" muted loop playsinline aria-hidden="true"></video>
+    <div class="s-left-color" id="q1-color-panel" style="display:none">
+      <img class="char-portrait" id="q1-portrait" alt="">
+      <div class="char-name-large" id="q1-char-name"></div>
+    </div>
+    <div class="bubble" id="q1-bubble"></div>
+    <div class="family-flag" id="q1-family" style="display:none"><strong class="family-tag"></strong><span id="q1-family-text"></span></div>
+  </div>
+  <div class="s-right">
+    <div>
+      <div class="scene-ctx" id="q1-ctx"></div>
+      <div class="q-label">Question 1 of 2</div>
+      <div class="q-text" id="q1-text"></div>
+      <div class="choices" id="q1-choices" role="group" aria-label="Answer choices"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FB1 -->
+<div class="screen fb-screen" id="screen-fb1" role="region" aria-label="Feedback">
+  <div class="fb-left">
+    <img class="fb-left-img" id="fb1-scene-img" alt="" onerror="this.style.display='none';document.getElementById('fb1-color').style.display='flex'">
+    <video class="fb-left-img" id="fb1-scene-vid" style="display:none" muted loop playsinline aria-hidden="true"></video>
+    <div class="fb-left-color" id="fb1-color" style="display:none;background:#1a2744">
+      <img class="char-portrait" id="fb1-portrait" alt="">
+    </div>
+    <div class="consequence-banner" id="fb1-consequence" style="display:none" role="alert"><strong class="consequence-tag"></strong><span id="fb1-consequence-text"></span></div>
+    <div class="avery-interrupt" id="fb1-avery" style="display:none" role="note"><strong>DR. AVERY</strong><span id="fb1-avery-text"></span></div>
+  </div>
+  <div class="fb-right">
+    <div>
+      <div class="fb-chosen" id="fb1-chosen"></div>
+      <div class="fb-lbl">Feedback</div>
+      <div class="fb-text" id="fb1-text"></div>
+      <div class="fb-takeaway" id="fb1-takeaway" style="display:none" role="note"></div>
+    </div>
+    <div class="fb-actions" id="fb1-actions" role="group" aria-label="Next steps"></div>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="screen split-screen" id="screen-q2" role="region" aria-label="Question 2">
+  <div class="s-left">
+    <img class="s-left-img" id="q2-scene-img" alt="" onerror="this.style.display='none';document.getElementById('q2-color-panel').style.display='flex'">
+    <video class="s-left-img" id="q2-scene-vid" style="display:none" muted loop playsinline aria-hidden="true"></video>
+    <div class="s-left-color" id="q2-color-panel" style="display:none">
+      <img class="char-portrait" id="q2-portrait" alt="">
+      <div class="char-name-large" id="q2-char-name"></div>
+    </div>
+    <div class="bubble" id="q2-bubble"></div>
+    <div class="family-flag" id="q2-family" style="display:none"><strong class="family-tag"></strong><span id="q2-family-text"></span></div>
+  </div>
+  <div class="s-right">
+    <div>
+      <div class="scene-ctx" id="q2-ctx"></div>
+      <div class="q-label">Question 2 of 2</div>
+      <div class="q-text" id="q2-text"></div>
+      <div class="choices" id="q2-choices" role="group" aria-label="Answer choices"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FB2 -->
+<div class="screen fb-screen" id="screen-fb2" role="region" aria-label="Feedback">
+  <div class="fb-left">
+    <img class="fb-left-img" id="fb2-scene-img" alt="" onerror="this.style.display='none';document.getElementById('fb2-color').style.display='flex'">
+    <video class="fb-left-img" id="fb2-scene-vid" style="display:none" muted loop playsinline aria-hidden="true"></video>
+    <div class="fb-left-color" id="fb2-color" style="display:none;background:#1a2744">
+      <img class="char-portrait" id="fb2-portrait" alt="">
+    </div>
+    <div class="consequence-banner" id="fb2-consequence" style="display:none" role="alert"><strong class="consequence-tag"></strong><span id="fb2-consequence-text"></span></div>
+    <div class="avery-interrupt" id="fb2-avery" style="display:none" role="note"><strong>DR. AVERY</strong><span id="fb2-avery-text"></span></div>
+  </div>
+  <div class="fb-right">
+    <div>
+      <div class="fb-chosen" id="fb2-chosen"></div>
+      <div class="fb-lbl">Feedback</div>
+      <div class="fb-text" id="fb2-text"></div>
+      <div class="fb-takeaway" id="fb2-takeaway" style="display:none" role="note"></div>
+    </div>
+    <div class="fb-actions" id="fb2-actions" role="group" aria-label="Next steps"></div>
+  </div>
+</div>
+
+<!-- EXIT / DEBRIEF (filled by boot()) -->
+<div class="screen exit-screen" id="screen-exit" role="region" aria-label="Simulation complete">
+  <div class="exit-ring" aria-hidden="true">✓</div>
+  <div class="avery-label" id="exit-avery-label" style="color:#7a90b0;margin-bottom:.3rem">DR. PATRICIA AVERY</div>
+  <div class="avery-title" id="exit-title" style="color:#fff;margin-bottom:.3rem"></div>
+  <div class="avery-sub" id="exit-sub" style="margin-bottom:.9rem"></div>
+  <div class="audio-wrap">
+    <button class="audio-play" id="btn-avery_exit" onclick="toggleAudio('avery_exit')" aria-label="Play Dr. Avery closing remarks">▶</button>
+    <div class="audio-track" onclick="seekAudio(event,'avery_exit')" aria-label="Audio progress"><div class="audio-fill" id="fill-avery_exit"></div></div>
+    <span class="audio-time" id="time-avery_exit">0:00</span>
+  </div>
+  <div class="audio-error" id="err-avery_exit">Audio unavailable — read transcript below</div>
+  <button class="transcript-btn" onclick="toggleTranscript('tr-exit')" aria-expanded="false" aria-controls="tr-exit">Show transcript</button>
+  <div class="transcript-box" id="tr-exit" role="note"></div>
+  <div class="avery-review" style="max-width:580px;margin:1.4rem auto 0;text-align:left">
+    <div id="exit-lessons-intro" style="color:#7a90b0;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.7rem;text-align:center"></div>
+    <div id="exit-lessons" style="display:flex;flex-direction:column;gap:.6rem"></div>
+  </div>
+  <div class="avery-body" id="exit-body" style="margin-top:1.3rem"></div>
+  <div style="max-width:520px;margin:1.5rem auto 0;display:flex;align-items:center;gap:.6rem;justify-content:center;padding:.7rem 1rem;background:rgba(79,168,92,.12);border:1px solid rgba(79,168,92,.4);border-radius:10px">
+    <span aria-hidden="true" style="color:#6fc47a;font-size:1rem;flex-shrink:0">✓</span>
+    <span style="color:#cdeacf;font-size:.82rem;line-height:1.5"><strong style="color:#fff" id="exit-completion"></strong> Continue in your lesson when you're ready.</span>
+  </div>
+  <div style="display:flex;gap:.8rem;margin-top:1.2rem;flex-wrap:wrap;justify-content:center">
+    <button class="btn-primary" onclick="confirmReset()">↺ Start over</button>
+    <button class="btn-primary" style="background:#2d3f6e" onclick="showHub()">Review hub</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ============================================================================
+   ███  EDIT EVERYTHING IN THIS "TABLE" OBJECT TO MAKE A NEW BRIDGEWELL TABLE ███
+   ----------------------------------------------------------------------------
+   The engine below reads ONLY from TABLE. To build another module:
+     1. Copy this whole file.
+     2. Edit the fields in TABLE (title, accent, intro, the 5 team members, debrief).
+     3. Drop the matching images/audio into  assets/  (see TEMPLATE_GUIDE.md).
+     4. Deploy to its own GitHub repo + Pages, embed the URL in Rise.
+   The Bridgewell team (names, colors, portraits) and the Rivera-Washington
+   family are CANON — keep them consistent across every table.
+   ========================================================================== */
+const TABLE = {
+  "meta": {
+    "title": "Who Do We Screen?",
+    "moduleLabel": "Module 4 · ALH 4105 · Assess: Screening & Early Detection",
+    "hubTitle": "The Bridgewell Table",
+    "hubSub": "Sit with each clinician — choose the right screen for their lifespan stage, then make the harder downstream call",
+    "completion": "You've completed Module 4 — Screening & Early Detection.",
+    "familyTag": "RIVERA-WASHINGTON FAMILY"
+  },
+  "theme": {
+    "accent": "#2E7D5B"
+  },
+  "avery": {
+    "label": "DR. PATRICIA AVERY · BRIDGEWELL COMMUNITY HEALTH",
+    "portrait": "assets/avery.png",
+    "intro": {
+      "quote": "\"Knowing who's at risk is only half the job. The other half is finding them — before the symptoms, before the crisis — with the right test, at the right time, and a plan for what happens when it comes back positive.\"",
+      "bodyHtml": "Last module, you answered the hardest question in prevention: <em>who is most at risk, and why?</em> This module, you answer the next one — <strong>what do we do about it?</strong><br><br>Early detection is the bridge from risk to response. It's the systematic work of finding disease or risk factors <strong>before symptoms appear</strong>, when intervention is cheapest, easiest, and most likely to change the outcome. But it is never \"screen everyone.\" Responsible screening is <strong>precise</strong>: who to screen, when to start, how often, with what tool — and what happens when the result is positive.<br><br>That precision comes from two places. The <strong>risk profile</strong> you built in Module 3 tells you <em>who</em>. And Hayden's <strong>measurement principles</strong> — validity, reliability, sensitivity, specificity, cultural appropriateness, feasibility — tell you <em>which tool</em>. A screen is only as good as the tool's fit to the population in front of you.<br><br>The Rivera-Washington family needs five different answers. Carmen at 72, Marco at 16, Imani pregnant, DeShawn in midlife with no way to get to a clinic — screening that's right for one is wrong, or even harmful, for another.<br><br>My team each takes one of them. Sit with each clinician, choose the right screen, and close the loop — because a positive result that leads nowhere is worse than no screening at all.",
+      "transcript": "Last module, you answered the hardest question in prevention: who is most at risk, and why? This module, you answer the next one — what do we do about it? Early detection is the bridge from risk to response. It's the systematic work of finding disease or risk factors before symptoms appear, when intervention is cheapest, easiest, and most likely to change the outcome. But it is never screen everyone. Responsible screening is precise: who to screen, when to start, how often, with what tool — and what happens when the result is positive. That precision comes from two places. The risk profile you built in Module 3 tells you who. And Hayden's measurement principles — validity, reliability, sensitivity, specificity, cultural appropriateness, feasibility — tell you which tool. A screen is only as good as the tool's fit to the population in front of you. The Rivera-Washington family needs five different answers. Carmen at 72, Marco at 16, Imani pregnant, DeShawn in midlife with no way to get to a clinic — screening that's right for one is wrong, or even harmful, for another. My team each takes one of them. Sit with each clinician, choose the right screen, and close the loop — because a positive result that leads nowhere is worse than no screening at all.",
+      "audio": "assets/audio/avery_intro_m4.mp3"
+    },
+    "debrief": {
+      "title": "Dr. Avery's Debrief",
+      "sub": "Module 4 · Who Do We Screen?",
+      "transcript": "Five family members, five different right answers. Notice what made each one defensible: the tool fit the lifespan stage, the choice was justified by a measurement principle, the interval came from evidence, and every screen ended in a follow-up pathway that could survive the patient's barriers. That's early detection done responsibly — precise, and honest about its harms. Now build it for your own population. Add the Screening Framework Draft to your Module 3 profile: who gets screened and why, a validated tool justified with at least three of Hayden's principles, evidence-based intervals, one benefit and one harm, and a referral pathway with its SDOH break point named. Don't start over — this is the next layer on what you already built. In Module 5 you'll add the genetic and developmental modifiers; in Module 6 you'll draw the whole thing as a visual algorithm. Each draft is a layer — and this is the one that turns risk into response.",
+      "lessonsIntro": "Five family members, five right tools, and one rule — never screen without a way to follow up",
+      "bodyHtml": "Five family members, five different right answers. Notice what made each one defensible: the tool fit the <strong>lifespan stage</strong>, the choice was justified by a <strong>measurement principle</strong>, the interval came from <strong>evidence</strong>, and every screen ended in a <strong>follow-up pathway</strong> that could survive the patient's barriers. That's early detection done responsibly — precise, and honest about its harms.<br><br>Now build it for your own population. Add the <strong>Screening Framework Draft</strong> to your Module 3 profile: who gets screened and why, a validated tool justified with at least three of Hayden's principles, evidence-based intervals, one benefit and one harm, and a referral pathway with its SDOH break point named. Don't start over — this is the next layer on what you already built.<br><br>In Module 5 you'll add the genetic and developmental modifiers; in Module 6 you'll draw the whole thing as a visual algorithm. Each draft is a layer — and this is the one that turns risk into response.",
+      "audio": "assets/audio/avery_exit_m4.mp3"
+    }
+  },
+  "team": [
+    {
+      "key": "marcus",
+      "name": "Marcus",
+      "initials": "MC",
+      "creds": "CMA",
+      "color": "#4F81BD",
+      "bgDark": "#1e2e4a",
+      "phColor": "#fff",
+      "role": "Carmen · Tool fit + overscreening",
+      "ariaName": "Marcus, CMA",
+      "portrait": "assets/marcus.png",
+      "audio": "assets/audio/marcus_m4.mp3",
+      "lesson": "Tool fit + intensity — STEADI delivered where Carmen will complete it, and fewer, higher-yield screens, because overscreening harms older adults.",
+      "intro": {
+        "role": "Certified Medical Assistant",
+        "text": "We agreed Carmen is high-risk. Now the question changes: how do I find the next fall before it happens — and the cognitive change, and the drifting blood sugar? At 72, the right screen isn't the longest list. It's the few that actually change her life — delivered in Spanish, in her home, by someone she trusts. A test she won't complete tells me nothing.",
+        "transcript": "We agreed Carmen is high-risk. Now the question changes: how do I find the next fall before it happens — and the cognitive change, and the drifting blood sugar? At 72, the right screen isn't the longest list. It's the few that actually change her life — delivered in Spanish, in her home, by someone she trusts. A test she won't complete tells me nothing."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/carmen.jpeg",
+          "pos": "50% 22%"
+        },
+        "q2": {
+          "img": "assets/scenes/marcus_q2_m4.jpeg",
+          "pos": "50% 30%"
+        }
+      },
+      "q1": {
+        "bubble": "\"The right screen isn't the longest list — it's the few that change her life.\"",
+        "family": true,
+        "familyText": "Carmen Rivera, 72 · uncontrolled hypertension + diabetes, recent fall · Spanish-speaking, distrusts the system, limited transportation, lives alone.",
+        "ctx": "Screening profile — Lifespan stage: older adult. Validated targets: falls risk, cognitive decline, diabetes/BP management. Tools: STEADI / Timed Up and Go, MoCA, GDS-15. Principles in play: feasibility, cultural appropriateness.",
+        "q": "Which screening approach fits Carmen's stage and profile?",
+        "choices": [
+          {
+            "text": "A validated falls-risk screen (STEADI / Timed Up and Go) plus ongoing diabetes and BP monitoring, delivered at home or through a Spanish-speaking community health worker — chosen for feasibility and cultural appropriateness.",
+            "correct": true,
+            "feedback": "Right. The tool has to fit the person: STEADI is validated and high-yield for older adults, and a home/CHW delivery in her language is the only version she'll actually complete. Feasibility and cultural appropriateness are the principles doing the work here.",
+            "takeaway": "A screening tool is only valid if the population can access and complete it — match the tool, the language, and the setting to the person."
+          },
+          {
+            "text": "Run the full adult cancer-screening battery — mammogram, colonoscopy, the works — to be thorough while she's engaged.",
+            "correct": false,
+            "feedback": "\"Thorough\" can harm here. Aggressive cancer screening at 72 risks overdiagnosis, false positives, and invasive follow-up with little benefit at her life stage — and it isn't what her risk profile points to. Screening is precision, not volume."
+          },
+          {
+            "text": "At 72 her screening years are behind her — focus on comfort and skip the screening.",
+            "correct": false,
+            "feedback": "That's the ageist error. Falls and diabetes screening still change Carmen's quality of life and independence — the goal shifts toward early management, but it doesn't disappear."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"More is not safer — keep the screens that change management.\"",
+        "family": true,
+        "familyText": "Carmen, 72 · the question now is screening intensity — how much is too much at her age, and what harm are you guarding against?",
+        "ctx": "A well-meaning colleague suggests adding every screen available \"just in case.\" The assignment asks you to weigh a benefit against a harm.",
+        "q": "How much should you screen Carmen for — and what harm are you guarding against?",
+        "choices": [
+          {
+            "text": "Match intensity to benefit — STEADI, plus diabetes and BP management, are high-yield; piling on low-yield aggressive screening at her age mainly produces false positives, anxiety, and invasive follow-up. The harm to minimize is overscreening / overdiagnosis.",
+            "correct": true,
+            "feedback": "Yes. For older adults the ethics of screening intensity matter: more is not safer. You keep the screens that change management and decline the ones whose harms outweigh the benefit at 72.",
+            "takeaway": "In older adults, overscreening is a real harm. Responsible screening means choosing fewer, higher-yield tests — not more."
+          },
+          {
+            "text": "More screening is always safer — screen for everything you possibly can while you have access to her.",
+            "correct": false,
+            "consequence": "Piling on screens, Carmen gets a false positive on a low-yield test, then an invasive follow-up she never needed — and loses trust in the next screen that actually matters.",
+            "feedback": "This is the overscreening trap. Every test carries a false-positive rate and a follow-up burden; stacking low-yield screens on a 72-year-old does more harm than good."
+          },
+          {
+            "text": "Skip screening altogether — the only way to avoid the harms of screening is not to screen.",
+            "correct": false,
+            "feedback": "That throws away the high-yield benefit too. Falls and diabetes screening clearly help her; the skill is calibrating intensity, not abandoning screening."
+          }
+        ]
+      }
+    },
+    {
+      "key": "jordan",
+      "name": "Jordan",
+      "initials": "JK",
+      "creds": "Nutritionist",
+      "color": "#4FA85C",
+      "bgDark": "#18291a",
+      "phColor": "#fff",
+      "role": "DeShawn · Intervals + referral break",
+      "ariaName": "Jordan, Nutritionist",
+      "portrait": "assets/jordan.png",
+      "audio": "assets/audio/jordan_m4.mp3",
+      "lesson": "Intervals + the break point — USPSTF/ADA set the timing; a CHW-to-FQHC pathway beats a letter for a patient with no access.",
+      "intro": {
+        "role": "Nutritionist",
+        "text": "DeShawn had a pre-diabetic flag two years ago. We told him to follow up. He never came back. Midlife is the highest-yield screening window there is — a decade or two of silent disease you can catch and turn around. But a screen he can't get to is no screen at all. The evidence tells me what to screen and when. His life tells me it'll only happen if it comes to him.",
+        "transcript": "DeShawn had a pre-diabetic flag two years ago. We told him to follow up. He never came back. Midlife is the highest-yield screening window there is — a decade or two of silent disease you can catch and turn around. But a screen he can't get to is no screen at all. The evidence tells me what to screen and when. His life tells me it'll only happen if it comes to him."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/deshawn.jpeg",
+          "pos": "62% 20%"
+        },
+        "q2": {
+          "img": "assets/scenes/jordan_q2_m4.jpeg",
+          "pos": "50% 30%"
+        }
+      },
+      "q1": {
+        "bubble": "\"The evidence tells me what to screen and when.\"",
+        "family": true,
+        "familyText": "DeShawn Washington, 48 · pre-diabetic flag 2 years ago, smokes, never re-screened · no insurance, no primary care provider, works two jobs.",
+        "ctx": "Screening profile — Lifespan stage: midlife (35–65), the highest-yield chronic-disease window. Evidence: USPSTF, ADA. Targets: HbA1c, lipids, BP, colorectal cancer, smoking cessation.",
+        "q": "What does the evidence say DeShawn should be screened for, and when?",
+        "choices": [
+          {
+            "text": "HbA1c follow-up for his pre-diabetes plus a lipid panel and BP — and colorectal cancer screening starting now, since USPSTF lowered the start age to 45. Midlife is the highest-yield window for catching these early.",
+            "correct": true,
+            "feedback": "Right. USPSTF recommends colorectal screening from age 45, and his flagged pre-diabetes needs interval HbA1c monitoring per ADA. Grounding intervals in evidence is exactly what the assignment requires.",
+            "takeaway": "Screening intervals aren't guesses — anchor them to authoritative guidelines (USPSTF, ADA) for the population and stage."
+          },
+          {
+            "text": "Nothing new yet — he's only 48, and colorectal cancer screening doesn't start until 50.",
+            "correct": false,
+            "feedback": "That's the outdated threshold. USPSTF lowered the colorectal start age to 45, and his pre-diabetes already triggers interval screening. Using stale intervals misses the window."
+          },
+          {
+            "text": "Wait until DeShawn develops symptoms, then screen to confirm what's going on.",
+            "correct": false,
+            "feedback": "Waiting for symptoms defeats the entire purpose of early detection. The point is to catch disease in its silent, subclinical phase — which in midlife can run 10–20 years."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"A positive screen with no reachable follow-up is worse than no screen at all.\"",
+        "family": true,
+        "familyText": "DeShawn was flagged for hypertension and pre-diabetes follow-up six months ago and never returned. The team debates the next step.",
+        "ctx": "This is the assignment's core break-point question: how do you turn a positive screen into care for a patient with no insurance, no PCP, and no time?",
+        "q": "What is the most appropriate next step to close the loop with DeShawn?",
+        "choices": [
+          {
+            "text": "Refer to a community health worker who does outreach at his workplace and connects him to an FQHC that sees him regardless of insurance — meeting him where he is, when it works for him.",
+            "correct": true,
+            "feedback": "Yes. DeShawn's SDOH profile — no insurance, time poverty, no usual source of care — guarantees appointment-based follow-up will fail. A CHW + FQHC pathway is the evidence-based response and the break point the Bridgewell Table exists to fix.",
+            "takeaway": "A referral pathway has to survive the population's SDOH barriers. Identify the break point — and route around it with a partner who can reach them."
+          },
+          {
+            "text": "Mail a letter to DeShawn's home address recommending he call to schedule a follow-up appointment.",
+            "correct": false,
+            "consequence": "The letter arrives; DeShawn never calls. Six more months pass with his pre-diabetes unscreened — the same cold handoff that produced the first no-show.",
+            "feedback": "A letter hands every barrier back to him — cost, time, no PCP. It's the same cold handoff that produced the no-show in the first place."
+          },
+          {
+            "text": "Close the case — if the patient won't engage after a reminder, the clinic's responsibility ends.",
+            "correct": false,
+            "feedback": "Closing the case is the system failure the whole course is built to prevent. A positive screen with no reachable follow-up is worse than no screen at all."
+          }
+        ]
+      }
+    },
+    {
+      "key": "nova",
+      "name": "Nova",
+      "initials": "NP",
+      "creds": "RDH",
+      "color": "#CF95C7",
+      "bgDark": "#261a26",
+      "phColor": "#3a1a38",
+      "role": "Imani · Tools + result delivery",
+      "ariaName": "Nova, Dental Hygienist",
+      "portrait": "assets/nova.png",
+      "audio": "assets/audio/nova_m4.mp3",
+      "lesson": "Stage-validated tools + result delivery — Edinburgh and OGTT for the prenatal window, and a plan with the result, never anxiety alone.",
+      "intro": {
+        "role": "Dental Hygienist",
+        "text": "Imani is pregnant, with a family history that scares her — and screening her now means screening for two lives at once. The tools matter: a prenatal window needs prenatal tools, not the adult defaults. But here's what I've learned — how I deliver a result matters as much as the result itself. Hand her a scary number with no plan and I've done harm, not care.",
+        "transcript": "Imani is pregnant, with a family history that scares her — and screening her now means screening for two lives at once. The tools matter: a prenatal window needs prenatal tools, not the adult defaults. But here's what I've learned — how I deliver a result matters as much as the result itself. Hand her a scary number with no plan and I've done harm, not care."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/imani.jpeg",
+          "pos": "50% 25%"
+        },
+        "q2": {
+          "img": "assets/scenes/nova_q2_m4.jpeg",
+          "pos": "50% 28%"
+        }
+      },
+      "q1": {
+        "bubble": "\"A prenatal window needs prenatal tools, not the adult defaults.\"",
+        "family": true,
+        "familyText": "Imani Washington, 24 · 14 weeks pregnant · elevated BP at visit · strong first-degree family history of hypertension + diabetes · insured, has a PCP.",
+        "ctx": "Screening profile — Lifespan stage: prenatal / reproductive. Validated targets: BP, gestational diabetes, depression, inherited risk. Tools: OGTT, Edinburgh Postnatal Depression Scale, prenatal genetic counseling.",
+        "q": "Which screening tools fit Imani's prenatal window?",
+        "choices": [
+          {
+            "text": "BP monitoring, gestational diabetes screening by OGTT, depression screening with the Edinburgh Postnatal Depression Scale, and genetic counseling for her family history — tools validated specifically for the prenatal stage.",
+            "correct": true,
+            "feedback": "Right. Pregnancy changes the tools: the Edinburgh scale is validated for the perinatal period and the OGTT is the gestational-diabetes standard. Choosing stage-validated instruments is the validity / cultural-appropriateness principle in action.",
+            "takeaway": "A tool validated for adults isn't automatically valid in pregnancy. Match the instrument to the lifespan stage, not just the condition."
+          },
+          {
+            "text": "The standard adult tools are fine — use the PHQ-9 and routine adult diabetes criteria; pregnancy doesn't change which instruments you reach for.",
+            "correct": false,
+            "feedback": "It does change them. The Edinburgh scale outperforms the generic PHQ-9 perinatally, and gestational diabetes has its own OGTT protocol. Using adult defaults reduces validity for this population."
+          },
+          {
+            "text": "Focus only on the baby's measurements — mental-health and genetic screening can wait until after delivery.",
+            "correct": false,
+            "feedback": "Perinatal depression and inherited risk both affect this pregnancy and the next generation. Deferring them misses the window where screening does the most good."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"A risk disclosed without a pathway is a harm, not a service.\"",
+        "family": true,
+        "familyText": "Imani's BP and family history flag elevated risk. She's already anxious — and the assignment asks you to name a harm and how your pathway minimizes it.",
+        "ctx": "Result communication is part of the screen. How you hand back a positive result is itself a benefit-or-harm decision.",
+        "q": "How should you communicate Imani's results?",
+        "choices": [
+          {
+            "text": "Deliver results with clear, plain-language counseling about her intergenerational risk and a concrete monitoring plan and follow-up — so she leaves with a path, not just a worry. The harm to minimize is the psychological burden of \"you're at risk\" with nowhere to go.",
+            "correct": true,
+            "feedback": "Yes. Psychological harm is a real screening harm, especially for an anxious patient. Pairing the result with a plan and health-literacy-appropriate counseling is how a positive screen becomes care instead of fear.",
+            "takeaway": "Result communication is part of the screen. A risk disclosed without a pathway is a harm, not a service."
+          },
+          {
+            "text": "Give her the raw numbers and let her research what they mean on her own time.",
+            "correct": false,
+            "consequence": "Handed numbers with no plan, Imani spends the pregnancy frightened, turns to the internet, and disengages from prenatal care — the screen produced harm, not safety.",
+            "feedback": "Raw numbers with no interpretation maximize anxiety and minimize understanding — the definition of psychological harm from screening."
+          },
+          {
+            "text": "Withhold the family-history risk so she doesn't worry during the pregnancy.",
+            "correct": false,
+            "feedback": "Withholding removes her ability to act and breaches the ethics of screening. The answer isn't to hide the risk — it's to communicate it with support and a plan."
+          }
+        ]
+      }
+    },
+    {
+      "key": "elena",
+      "name": "Elena",
+      "initials": "EP",
+      "creds": "RRT",
+      "color": "#B3A2C7",
+      "bgDark": "#1e1a26",
+      "phColor": "#2a2038",
+      "role": "Marco · Validated tools + consent",
+      "ariaName": "Elena, Respiratory Therapist",
+      "portrait": "assets/elena.png",
+      "audio": "assets/audio/elena_m4.mp3",
+      "lesson": "Validated tools + consent — CRAFFT and PHQ-A for a teen, with the consent and privacy worked out before a positive lands.",
+      "intro": {
+        "role": "Respiratory Therapist",
+        "text": "Marco's at school seven hours a day, so school is where screening actually reaches him. But two things decide whether it helps: am I using tools built for a teenager, not a shrunken adult — and do I have the consent and privacy worked out before a positive result lands? Get the tool wrong or the consent wrong and a good screen turns into a broken handoff.",
+        "transcript": "Marco's at school seven hours a day, so school is where screening actually reaches him. But two things decide whether it helps: am I using tools built for a teenager, not a shrunken adult — and do I have the consent and privacy worked out before a positive result lands? Get the tool wrong or the consent wrong and a good screen turns into a broken handoff."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/marco.jpeg",
+          "pos": "40% 18%"
+        },
+        "q2": {
+          "img": "assets/scenes/elena_q2_m4.jpeg",
+          "pos": "50% 25%"
+        }
+      },
+      "q1": {
+        "bubble": "\"Tools built for a teenager, not a shrunken adult.\"",
+        "family": true,
+        "familyText": "Marco Chen, 16 · early insulin resistance on school physical · vaping since 14, undertreated asthma, low mood · parents recently aware.",
+        "ctx": "Screening profile — Lifespan stage: adolescence. Validated targets: substance use, depression, metabolic risk, asthma control. Tools: CRAFFT, PHQ-A, metabolic panel, spirometry. Principle in play: validity / cultural appropriateness for teens.",
+        "q": "Which tools fit Marco's adolescent screening?",
+        "choices": [
+          {
+            "text": "CRAFFT for substance use, the PHQ-A for adolescent depression, a metabolic panel for the insulin-resistance flag, and spirometry for asthma control — instruments validated specifically for adolescents.",
+            "correct": true,
+            "feedback": "Right. CRAFFT and the PHQ-A are designed and validated for teens; using the adolescent versions is the validity / cultural-appropriateness principle applied to a developmental stage.",
+            "takeaway": "Adolescents aren't small adults. Use instruments validated for the age group or the results don't mean what you think they do."
+          },
+          {
+            "text": "Use the adult PHQ-9 and a standard adult intake — a 16-year-old is close enough to an adult for the same tools.",
+            "correct": false,
+            "feedback": "Close enough isn't valid enough. The PHQ-A and CRAFFT exist because adult instruments under-detect in adolescents — using adult tools costs you sensitivity in exactly the group you're trying to catch early."
+          },
+          {
+            "text": "Screen only for asthma — the vaping and the mood are behavior, not really screening matters.",
+            "correct": false,
+            "feedback": "Substance use and depression are core adolescent screening targets with validated tools. Narrowing to asthma misses the behavioral risks that set his 40-year trajectory."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"For minors, the pathway breaks on consent and privacy — not access.\"",
+        "family": true,
+        "familyText": "School-based screening gives daily access — but a positive CRAFFT or PHQ-A raises a consent and privacy question before anything can be routed to care.",
+        "ctx": "Marco is reachable every school day. The break point isn't access — it's consent and confidentiality, and that's an ethics-of-screening issue.",
+        "q": "How do you turn school access into real, ethical follow-up for Marco?",
+        "choices": [
+          {
+            "text": "Run the screening through the school-based health center with a clear consent and privacy plan — secure appropriate consent, protect his trust, and route positives to care without breaching confidentiality. The break point here is consent and privacy, not access.",
+            "correct": true,
+            "feedback": "Yes. For adolescents, the pathway breaks on consent and confidentiality, not reach. A school health center with the consent framework worked out converts daily access into follow-up he'll actually accept.",
+            "takeaway": "For minors, the referral pathway has to solve consent and privacy up front — that's the break point, and it's an ethics-of-screening issue."
+          },
+          {
+            "text": "Screen at school and immediately report everything to his parents, regardless of the consent and confidentiality rules.",
+            "correct": false,
+            "consequence": "Marco learns his answers went straight to his parents; he stops trusting the health center and won't disclose anything at the next screen — the access was wasted.",
+            "feedback": "Overriding adolescent confidentiality destroys the trust the screen depends on — and can breach privacy rules. Handle disclosure within the consent framework, not around it."
+          },
+          {
+            "text": "Don't screen at school at all — wait for a clinic visit with his parents present.",
+            "correct": false,
+            "feedback": "That forfeits the one reliable access point you have. The answer is to solve consent within school-based screening, not abandon it for a clinic visit that may never happen."
+          }
+        ]
+      }
+    },
+    {
+      "key": "alicia",
+      "name": "Alicia",
+      "initials": "AR",
+      "creds": "PTA",
+      "color": "#F79646",
+      "bgDark": "#261808",
+      "phColor": "#2e1800",
+      "role": "Two zip codes · Framework",
+      "ariaName": "Alicia, PTA",
+      "portrait": "assets/alicia.png",
+      "audio": "assets/audio/alicia_m4.mp3",
+      "lesson": "The screening framework — condition · test · population · follow-up · ethics, and never run a program that skips the highest-risk zip code.",
+      "intro": {
+        "role": "Physical Therapist Assistant",
+        "text": "Before we screen anyone, I keep coming back to the same five questions: is the condition worth catching, is the test any good, is this the right population, can we follow up, and is it ethical? That last pair is where this family lives. A screening program that's easy to run in Maple Heights but never reaches Riverside Flats isn't neutral — it widens the gap it was supposed to close.",
+        "transcript": "Before we screen anyone, I keep coming back to the same five questions: is the condition worth catching, is the test any good, is this the right population, can we follow up, and is it ethical? That last pair is where this family lives. A screening program that's easy to run in Maple Heights but never reaches Riverside Flats isn't neutral — it widens the gap it was supposed to close."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/family.jpeg",
+          "pos": "50% 30%"
+        },
+        "q2": {
+          "img": "assets/scenes/alicia_q2_m4.jpeg",
+          "pos": "50% 35%"
+        }
+      },
+      "q1": {
+        "bubble": "\"A test that exists is not the same as screening being appropriate.\"",
+        "family": true,
+        "familyText": "A proposed diabetes screening program for the family. Same inherited risk; two neighborhoods — one with a clinic and a co-op, one a food desert with no transit and no PCPs.",
+        "ctx": "The screening-decision framework: Condition · Test · Population · Follow-up · Ethics. A screen has to clear all five — not just have a test that exists.",
+        "q": "What makes screening this population appropriate rather than just possible?",
+        "choices": [
+          {
+            "text": "Screening is justified only when the condition has a detectable early stage, a valid and reliable test exists, the population's risk is high enough to benefit, and there's an accessible follow-up pathway — a screen with no reachable follow-up for Riverside Flats fails the framework.",
+            "correct": true,
+            "feedback": "Right. The classic screening criteria are a gate, not a formality. The follow-up and ethics tabs are where most programs fail for high-need populations — a test without an accessible pathway shouldn't be deployed as-is.",
+            "takeaway": "\"A test exists\" is not \"screening is appropriate.\" It must clear condition, test, population, follow-up, and ethics together."
+          },
+          {
+            "text": "If a valid test exists, screen everyone — broader screening always catches more and is therefore better.",
+            "correct": false,
+            "feedback": "Screening everyone ignores prevalence, cost, and harm. Below a risk threshold the false positives and follow-up burden outweigh the benefit — which is why the framework gates on population, not just test."
+          },
+          {
+            "text": "Run the program wherever it's cheapest and easiest to reach people — Maple Heights — and report the numbers screened.",
+            "correct": false,
+            "feedback": "That's access inequity in action: the program reaches the lower-risk neighborhood and misses the highest-risk one. High screening counts that skip the people who need it most is the harm the ethics tab guards against."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"Tool + principle + interval + pathway + break point — in one sentence.\"",
+        "family": true,
+        "familyText": "This is exactly the construct your assignment is graded on — tool + principle + interval + pathway + SDOH break point in one defensible statement.",
+        "ctx": "A defensible Screening Framework statement names the population, the tool and the principles that justify it, an evidence-based interval, and a pathway that survives the SDOH break point.",
+        "q": "Which is a defensible Screening Framework statement?",
+        "choices": [
+          {
+            "text": "\"High-risk Riverside Flats adults are screened for diabetes by HbA1c per ADA criteria — chosen for feasibility and cultural appropriateness; positives route through a community health worker to an FQHC with follow-up confirmed, addressing the access break point their SDOH creates.\"",
+            "correct": true,
+            "feedback": "Yes. It names the population, the tool and the principles that justify it, an evidence-based interval, and a referral pathway that survives the SDOH break point. That's every element of the Screening Framework Draft in one sentence.",
+            "takeaway": "A defensible screen is one sentence with five parts: who · tool · why (principle) · interval · pathway that survives the break point."
+          },
+          {
+            "text": "\"We screen everyone in the family the same way and refer any positives to the nearest specialty clinic.\"",
+            "correct": false,
+            "consequence": "Reviewed against the rubric, the statement fails: no tool justification, no interval, and a referral to a clinic Riverside Flats can't reach — the positives never become care.",
+            "feedback": "Uniform screening ignores the risk profile, and \"nearest specialty clinic\" ignores the SDOH barriers that caused the original no-show. No tool justification, no break-point plan."
+          },
+          {
+            "text": "\"We chose the screening tool because it's the cheapest and easiest one to administer.\"",
+            "correct": false,
+            "feedback": "Cost and ease alone aren't a justification — the assignment requires measurement principles (validity, reliability, sensitivity…), not convenience."
+          }
+        ]
+      }
+    }
+  ]
+};
+
+/* ============================ ENGINE (do not edit per-table) ================ */
+// Derive the engine's lookup tables from TABLE. Adding/reordering members in
+// TABLE.team automatically updates the hub, progress count, and debrief.
+const TEAM = TABLE.team;
+const TEAM_KEYS = TEAM.map(t=>t.key);
+const byKey = {}; TEAM.forEach(t=>byKey[t.key]=t);
+
+const PORTRAITS = { avery:TABLE.avery.portrait };
+TEAM.forEach(t=>PORTRAITS[t.key]=t.portrait);
+
+const SCENE_IMG = 'assets/conferenceroom.jpg';
+const SCENE_ASSETS = {};
+TEAM.forEach(t=>SCENE_ASSETS[t.key]=t.scenes||{});
+function sceneFor(name,qNum){
+  const e=(SCENE_ASSETS[name]||{})['q'+qNum];
+  if(e&&e.video)return{video:e.video,pos:e.pos};
+  if(typeof e==='string')return{img:e};
+  if(e&&e.img)return{img:e.img,pos:e.pos};
+  return{img:SCENE_IMG};
+}
+const SCENE_BLOB = {};
+
+const AUDIO_URLS = { avery_intro:TABLE.avery.intro.audio, avery_exit:TABLE.avery.debrief.audio };
+TEAM.forEach(t=>AUDIO_URLS[t.key]=t.audio);
+
+const TRANSCRIPTS = { avery_intro:TABLE.avery.intro.transcript, avery_exit:TABLE.avery.debrief.transcript };
+TEAM.forEach(t=>TRANSCRIPTS[t.key]=(t.intro&&t.intro.transcript)||t.intro.text);
+
+const CHARS = {};
+TEAM.forEach(t=>{ CHARS[t.key]={color:t.color,bgDark:t.bgDark,audioKey:t.key,intro:t.intro,q1:t.q1,q2:t.q2}; });
+
+const TOTAL = TEAM_KEYS.length;
+
+const audios={};
+let currentChar=null, completed={}, q1Wrong=0, q2Wrong=0;
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// Compute accent shades from a single hex so the whole UI re-themes per module.
+function applyTheme(hex){
+  function h2(x){return parseInt(x,16);}
+  const c=hex.replace('#','');
+  const r=h2(c.slice(0,2)),g=h2(c.slice(2,4)),b=h2(c.slice(4,6));
+  const mix=(t,a)=>[Math.round(r+(t[0]-r)*a),Math.round(g+(t[1]-g)*a),Math.round(b+(t[2]-b)*a)];
+  const rs=document.documentElement.style;
+  rs.setProperty('--accent',hex);
+  rs.setProperty('--accent-hover','rgb('+mix([0,0,0],.2).join(',')+')');
+  rs.setProperty('--accent-focus','rgb('+mix([255,255,255],.4).join(',')+')');
+  rs.setProperty('--accent-soft','rgba('+r+','+g+','+b+',.07)');
+  rs.setProperty('--accent-soft2','rgba('+r+','+g+','+b+',.13)');
+}
+
+// Populate the static screens (intro / hub cards / debrief) from TABLE.
+function boot(){
+  applyTheme(TABLE.theme.accent);
+  document.title = TABLE.meta.title + ' · ' + TABLE.meta.moduleLabel;
+
+  // intro
+  document.getElementById('intro-avery-photo').src=TABLE.avery.portrait;
+  document.getElementById('intro-avery-label').textContent=TABLE.avery.label;
+  document.getElementById('intro-title').textContent=TABLE.meta.title;
+  document.getElementById('intro-sub').textContent=TABLE.meta.moduleLabel;
+  document.getElementById('tr-intro').textContent=TABLE.avery.intro.transcript;
+  document.getElementById('intro-quote').textContent=TABLE.avery.intro.quote;
+  document.getElementById('intro-body').innerHTML=TABLE.avery.intro.bodyHtml;
+
+  // hub
+  document.getElementById('hub-title').textContent=TABLE.meta.hubTitle;
+  document.getElementById('hub-sub').textContent=TABLE.meta.hubSub;
+  document.getElementById('char-grid').innerHTML=TEAM.map(t=>(
+    '<div class="char-card" id="card-'+t.key+'" style="background:'+t.bgDark+';border-color:'+t.color+'" '+
+    'onclick="startChar(\''+t.key+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \')startChar(\''+t.key+'\')" '+
+    'tabindex="0" role="listitem button" aria-label="'+esc(t.ariaName||t.name)+'">'+
+    '<img class="char-avatar" src="'+t.portrait+'" alt="'+esc(t.name)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'+
+    '<div class="char-avatar-ph" style="background:'+t.color+';color:'+(t.phColor||'#fff')+';display:none">'+esc(t.initials||'')+'</div>'+
+    '<div class="char-name">'+esc(t.name)+'</div><div class="char-role">'+esc(t.role)+'</div>'+
+    '</div>'
+  )).join('');
+
+  // family / consequence flag labels (canon, constant)
+  document.querySelectorAll('.family-tag').forEach(e=>e.textContent=TABLE.meta.familyTag);
+  document.querySelectorAll('.consequence-tag').forEach(e=>e.textContent='CONSEQUENCE · '+TABLE.meta.familyTag);
+
+  // debrief
+  document.getElementById('exit-title').textContent=TABLE.avery.debrief.title;
+  document.getElementById('exit-sub').textContent=TABLE.avery.debrief.sub;
+  document.getElementById('tr-exit').textContent=TABLE.avery.debrief.transcript;
+  document.getElementById('exit-lessons-intro').textContent=TABLE.avery.debrief.lessonsIntro;
+  document.getElementById('exit-lessons').innerHTML=TEAM.map(t=>(
+    '<div style="display:flex;gap:.65rem;align-items:flex-start">'+
+    '<span style="width:9px;height:9px;border-radius:50%;background:'+t.color+';margin-top:.4rem;flex-shrink:0"></span>'+
+    '<div style="color:#cdd8e6;font-size:.8rem;line-height:1.55"><strong style="color:#fff">'+esc(t.name)+' ('+esc(t.creds)+'):</strong> '+esc(t.lesson)+'</div></div>'
+  )).join('');
+  document.getElementById('exit-body').innerHTML=TABLE.avery.debrief.bodyHtml;
+  document.getElementById('exit-completion').textContent=TABLE.meta.completion;
+  document.getElementById('prog-label').textContent='0 of '+TOTAL+' perspectives completed';
+}
+
+function getAudio(key){
+  if(!audios[key]){
+    const url=key==='char_intro'?AUDIO_URLS[currentChar]:AUDIO_URLS[key];
+    if(!url)return null;
+    const a=new Audio();
+    audios[key]=a;
+    a.addEventListener('timeupdate',()=>updateAudioProgress(key,a));
+    a.addEventListener('ended',()=>{
+      const btn=key==='char_intro'?document.getElementById('ci-play-btn'):document.getElementById('btn-'+key);
+      if(btn)btn.textContent='▶';
+    });
+    a.addEventListener('error',()=>showAudioError(key));
+    a.src=url;
+  }
+  return audios[key];
+}
+
+function showAudioError(key){
+  const errId=key==='char_intro'?'err-char_intro':`err-${key}`;
+  const errEl=document.getElementById(errId);
+  if(errEl)errEl.style.display='block';
+  const btn=key==='char_intro'?document.getElementById('ci-play-btn'):document.getElementById('btn-'+key);
+  if(btn){btn.textContent='✕';btn.disabled=true;}
+}
+
+function resetPlayButton(key){
+  const btn=key==='char_intro'?document.getElementById('ci-play-btn'):document.getElementById('btn-'+key);
+  if(btn)btn.textContent='▶';
+}
+
+let activeKey=null;
+
+function btnFor(key){
+  return key==='char_intro'?document.getElementById('ci-play-btn'):document.getElementById('btn-'+key);
+}
+
+function playKey(key){
+  stopAllAudio('');
+  const a=getAudio(key);if(!a)return;
+  activeKey=key;
+  a.play().then(()=>{
+    if(activeKey!==key){a.pause();return;}
+    const b=btnFor(key);if(b)b.textContent='⏸';
+  }).catch(()=>{
+    if(activeKey===key)resetPlayButton(key);
+  });
+}
+
+function toggleAudio(key){
+  const a=getAudio(key);if(!a)return;
+  if(a.paused){
+    playKey(key);
+  } else {
+    a.pause();activeKey=null;
+    const b=btnFor(key);if(b)b.textContent='▶';
+  }
+}
+
+function stopAllAudio(except){
+  if(activeKey&&activeKey!==except)activeKey=null;
+  Object.keys(audios).forEach(k=>{
+    if(k!==except&&audios[k]&&!audios[k].paused){
+      audios[k].pause();
+      const btn=btnFor(k);
+      if(btn)btn.textContent='▶';
+    }
+  });
+}
+
+function updateAudioProgress(key,a){
+  if(!a.duration)return;
+  const pct=a.currentTime/a.duration*100;
+  const fillId=key==='char_intro'?'fill-char_intro':'fill-'+key;
+  const timeId=key==='char_intro'?'time-char_intro':'time-'+key;
+  const fill=document.getElementById(fillId);
+  const time=document.getElementById(timeId);
+  if(fill)fill.style.width=pct+'%';
+  if(time){const m=Math.floor(a.currentTime/60),s=Math.floor(a.currentTime%60).toString().padStart(2,'0');time.textContent=m+':'+s;}
+}
+
+function seekAudio(e,key){
+  const a=getAudio(key);if(!a||!a.duration)return;
+  const rect=e.currentTarget.getBoundingClientRect();
+  const pct=(e.clientX-rect.left)/rect.width;
+  a.currentTime=Math.max(0,Math.min(1,pct))*a.duration;
+}
+
+function toggleTranscript(id){
+  const el=document.getElementById(id);
+  const btn=document.querySelector(`[aria-controls="${id}"]`);
+  if(!el)return;
+  const open=el.style.display==='block';
+  el.style.display=open?'none':'block';
+  if(btn){btn.textContent=open?'Show transcript':'Hide transcript';btn.setAttribute('aria-expanded',!open);}
+}
+
+function announce(msg){
+  const r=document.getElementById('live-region');
+  if(r){r.textContent='';setTimeout(()=>r.textContent=msg,50);}
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el){el.classList.add('active');const first=el.querySelector('button,[tabindex="0"]');if(first)setTimeout(()=>first.focus(),100);}
+}
+
+function showHub(){
+  stopAllAudio('');
+  updateHub();
+  show('screen-hub');
+  if(TEAM_KEYS.every(c=>completed[c])){setTimeout(()=>{show('screen-exit');announce('Simulation complete. All perspectives reviewed.');},400);}
+}
+
+function updateHub(){
+  const done=Object.keys(completed).length;
+  document.getElementById('prog').style.width=(done/TOTAL*100)+'%';
+  document.getElementById('prog-label').textContent=done+' of '+TOTAL+' perspectives completed';
+  TEAM_KEYS.forEach(c=>{
+    const card=document.getElementById('card-'+c);
+    if(!card)return;
+    if(completed[c]){
+      card.classList.add('done');
+      card.setAttribute('tabindex','-1');
+      card.setAttribute('aria-disabled','true');
+      if(!card.querySelector('.done-badge')){const b=document.createElement('div');b.className='done-badge';b.textContent='✓';b.setAttribute('aria-hidden','true');card.appendChild(b);}
+    }
+  });
+}
+
+function confirmReset(){ resetSim(); }
+
+function resetSim(){
+  completed={};q1Wrong=0;q2Wrong=0;activeKey=null;
+  Object.keys(audios).forEach(k=>{audios[k].pause();audios[k].currentTime=0;const b=btnFor(k);if(b)b.textContent='▶';});
+  TEAM_KEYS.forEach(c=>{
+    const card=document.getElementById('card-'+c);
+    if(card){card.classList.remove('done');card.setAttribute('tabindex','0');card.removeAttribute('aria-disabled');const b=card.querySelector('.done-badge');if(b)b.remove();}
+  });
+  document.getElementById('prog').style.width='0%';
+  document.getElementById('prog-label').textContent='0 of '+TOTAL+' perspectives completed';
+  show('screen-intro');
+  announce('Simulation reset. Starting over.');
+}
+
+function startChar(name){
+  if(completed[name])return;
+  currentChar=name;q1Wrong=0;q2Wrong=0;
+  if(audios['char_intro']){audios['char_intro'].pause();audios['char_intro'].currentTime=0;delete audios['char_intro'];}
+  const d=CHARS[name];
+  const panel=document.getElementById('ci-color-panel');
+  panel.style.background=d.bgDark;
+  const portrait=document.getElementById('ci-portrait');
+  portrait.src=PORTRAITS[name];portrait.alt=name.charAt(0).toUpperCase()+name.slice(1);
+  portrait.style.display='block';
+  document.getElementById('ci-portrait-ph').style.display='none';
+  document.getElementById('ci-portrait-ph').textContent=(byKey[name].initials||name.slice(0,2).toUpperCase());
+  document.getElementById('ci-name-large').textContent=byKey[name].name;
+  document.getElementById('ci-role-large').textContent=d.intro.role;
+  document.getElementById('ci-bar').style.borderColor=d.color;
+  document.getElementById('ci-play-btn').style.background=d.color;
+  document.getElementById('fill-char_intro').style.background=d.color;
+  document.getElementById('ci-play-btn').textContent='▶';
+  document.getElementById('ci-play-btn').disabled=false;
+  document.getElementById('fill-char_intro').style.width='0%';
+  document.getElementById('time-char_intro').textContent='0:00';
+  document.getElementById('err-char_intro').style.display='none';
+  document.getElementById('ci-role-label').textContent=d.intro.role;
+  document.getElementById('ci-intro-text').textContent=d.intro.text;
+  document.getElementById('tr-char').textContent=TRANSCRIPTS[name]||'';
+  document.getElementById('tr-char').style.display='none';
+  const tcBtn=document.getElementById('ci-transcript-btn');
+  if(tcBtn){tcBtn.textContent='Show transcript';tcBtn.setAttribute('aria-expanded','false');}
+  show('screen-char-intro');
+  announce(byKey[name].name+' — '+d.intro.role);
+}
+
+function goToQ1(){stopAllAudio('');renderQ1();show('screen-q1');announce('Question 1 of 2');}
+
+function playSceneVideo(vidEl,imgEl,src){
+  if(!vidEl)return;
+  vidEl.muted=true;vidEl.loop=true;vidEl.playsInline=true;
+  const fail=()=>{vidEl.style.display='none';if(imgEl){imgEl.src=SCENE_IMG;imgEl.style.display='block';}};
+  vidEl.onerror=fail;
+  vidEl.style.display='block';
+  const go=()=>vidEl.play().catch(()=>{});
+  if(SCENE_BLOB[src]){vidEl.src=SCENE_BLOB[src];vidEl.dataset.loadedSrc=src;go();return;}
+  fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{
+    if(!SCENE_BLOB[src])SCENE_BLOB[src]=URL.createObjectURL(b);
+    vidEl.src=SCENE_BLOB[src];vidEl.dataset.loadedSrc=src;go();
+  }).catch(fail);
+}
+
+function setSceneImg(qNum,name,isColor){
+  const sceneEl=document.getElementById(`q${qNum}-scene-img`);
+  const vidEl=document.getElementById(`q${qNum}-scene-vid`);
+  const colorEl=document.getElementById(`q${qNum}-color-panel`);
+  const portEl=document.getElementById(`q${qNum}-portrait`);
+  const nameEl=document.getElementById(`q${qNum}-char-name`);
+  const d=CHARS[name];
+  const sc=isColor?{}:sceneFor(name,qNum);
+  const hasVid=!!sc.video;
+  const hasImg=!!sc.img;
+  if(hasVid){
+    playSceneVideo(vidEl,sceneEl,sc.video);
+    sceneEl.style.display='none';
+    if(colorEl)colorEl.style.display='none';
+  } else if(hasImg){
+    sceneEl.src=sc.img;sceneEl.style.display='block';sceneEl.style.objectPosition=sc.pos||'center';
+    if(vidEl){vidEl.pause();vidEl.style.display='none';}
+    if(colorEl)colorEl.style.display='none';
+  } else {
+    sceneEl.style.display='none';
+    if(vidEl){vidEl.pause();vidEl.style.display='none';}
+    if(colorEl){colorEl.style.display='flex';colorEl.style.background=d.bgDark;}
+    if(portEl){portEl.src=PORTRAITS[name];portEl.alt=name;}
+    if(nameEl)nameEl.textContent=byKey[name].name;
+  }
+  const fbSceneEl=document.getElementById(`fb${qNum}-scene-img`);
+  const fbVidEl=document.getElementById(`fb${qNum}-scene-vid`);
+  const fbColorEl=document.getElementById(`fb${qNum}-color`);
+  const fbPortEl=document.getElementById(`fb${qNum}-portrait`);
+  if(hasVid){
+    playSceneVideo(fbVidEl,fbSceneEl,sc.video);
+    if(fbSceneEl)fbSceneEl.style.display='none';
+    if(fbColorEl)fbColorEl.style.display='none';
+  } else if(hasImg){
+    if(fbSceneEl){fbSceneEl.src=sc.img;fbSceneEl.style.display='block';fbSceneEl.style.objectPosition=sc.pos||'center';}
+    if(fbVidEl){fbVidEl.pause();fbVidEl.style.display='none';}
+    if(fbColorEl)fbColorEl.style.display='none';
+  } else {
+    if(fbSceneEl)fbSceneEl.style.display='none';
+    if(fbVidEl){fbVidEl.pause();fbVidEl.style.display='none';}
+    if(fbColorEl){fbColorEl.style.display='flex';fbColorEl.style.background=d.bgDark;}
+    if(fbPortEl){fbPortEl.src=PORTRAITS[name];fbPortEl.alt=name;}
+  }
+}
+
+function renderQ1(){
+  const d=CHARS[currentChar].q1;
+  setSceneImg(1,currentChar,false);
+  document.getElementById('q1-bubble').textContent=d.bubble;
+  document.getElementById('q1-ctx').textContent=d.ctx;
+  document.getElementById('q1-text').textContent=d.q;
+  const fam=document.getElementById('q1-family');
+  if(d.family){fam.style.display='block';document.getElementById('q1-family-text').textContent=d.familyText;}
+  else fam.style.display='none';
+  renderChoices('q1-choices',d.choices,handleQ1);
+}
+
+function renderQ2(){
+  const d=CHARS[currentChar].q2;
+  setSceneImg(2,currentChar,false);
+  document.getElementById('q2-bubble').textContent=d.bubble;
+  document.getElementById('q2-ctx').textContent=d.ctx;
+  document.getElementById('q2-text').textContent=d.q;
+  const fam=document.getElementById('q2-family');
+  if(d.family){fam.style.display='block';document.getElementById('q2-family-text').textContent=d.familyText;}
+  else fam.style.display='none';
+  renderChoices('q2-choices',d.choices,handleQ2);
+}
+
+function renderChoices(id,choices,handler){
+  const el=document.getElementById(id);el.innerHTML='';
+  const shuffled=choices.slice();
+  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+  shuffled.forEach((ch,i)=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.setAttribute('aria-label','Option '+(i+1)+': '+ch.text);
+    btn.innerHTML='<div class="cbullet" aria-hidden="true"></div><span class="ctext">'+esc(ch.text)+'</span>';
+    btn.onclick=()=>{
+      [...el.querySelectorAll('.choice-btn')].forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      setTimeout(()=>handler(ch),220);
+    };
+    el.appendChild(btn);
+  });
+}
+
+function handleQ1(ch){
+  const chosen=document.getElementById('fb1-chosen');
+  chosen.textContent=ch.text;
+  chosen.classList.toggle('correct',!!ch.correct);
+  chosen.classList.toggle('wrong',!ch.correct);
+  document.getElementById('fb1-text').textContent=ch.feedback;
+  const conseq=document.getElementById('fb1-consequence');
+  const averyEl=document.getElementById('fb1-avery');
+  const takeEl=document.getElementById('fb1-takeaway');
+  const actions=document.getElementById('fb1-actions');
+  conseq.style.display='none';averyEl.style.display='none';takeEl.style.display='none';actions.innerHTML='';
+  if(ch.correct){
+    takeEl.textContent=ch.takeaway||'';takeEl.style.display='block';
+    addBtn(actions,'Continue to Question 2 →',()=>{renderQ2();show('screen-q2');announce('Question 2 of 2');});
+    addBtn(actions,'Return to team hub',showHub);
+    announce('Correct. '+ch.feedback);
+  } else {
+    q1Wrong++;
+    if(ch.consequence){conseq.style.display='block';document.getElementById('fb1-consequence-text').textContent=ch.consequence;}
+    if(q1Wrong>=2&&ch.avery){averyEl.style.display='block';document.getElementById('fb1-avery-text').textContent=ch.avery;}
+    addBtn(actions,'Try again',()=>{renderQ1();show('screen-q1');});
+    addBtn(actions,'Skip to Question 2',()=>{renderQ2();show('screen-q2');announce('Question 2 of 2');});
+    addBtn(actions,'Return to team hub',showHub);
+    announce('Not quite. '+ch.feedback);
+  }
+  show('screen-fb1');
+}
+
+function handleQ2(ch){
+  const chosen=document.getElementById('fb2-chosen');
+  chosen.textContent=ch.text;
+  chosen.classList.toggle('correct',!!ch.correct);
+  chosen.classList.toggle('wrong',!ch.correct);
+  document.getElementById('fb2-text').textContent=ch.feedback;
+  const conseq=document.getElementById('fb2-consequence');
+  const averyEl=document.getElementById('fb2-avery');
+  const takeEl=document.getElementById('fb2-takeaway');
+  const actions=document.getElementById('fb2-actions');
+  conseq.style.display='none';averyEl.style.display='none';takeEl.style.display='none';actions.innerHTML='';
+  if(ch.correct){
+    takeEl.textContent=ch.takeaway||'';takeEl.style.display='block';
+    completed[currentChar]=true;updateHub();
+    addBtn(actions,'Return to team hub',showHub);
+    announce('Correct. '+ch.feedback+' Perspective complete.');
+  } else {
+    q2Wrong++;
+    if(ch.consequence){conseq.style.display='block';document.getElementById('fb2-consequence-text').textContent=ch.consequence;}
+    if(q2Wrong>=2&&ch.avery){averyEl.style.display='block';document.getElementById('fb2-avery-text').textContent=ch.avery;}
+    addBtn(actions,'Try again',()=>{renderQ2();show('screen-q2');});
+    addBtn(actions,'Return to team hub',showHub);
+    announce('Not quite. '+ch.feedback);
+  }
+  show('screen-fb2');
+}
+
+function addBtn(container,label,fn){
+  const btn=document.createElement('button');
+  btn.className='fb-btn';
+  btn.innerHTML='<div class="fbullet" aria-hidden="true"></div><span class="fb-btn-text">'+esc(label)+'</span>';
+  btn.onclick=fn;container.appendChild(btn);
+}
+
+boot();   // populate screens from TABLE
+// No autoplay on load: narration starts only when the learner presses play.
+</script>
+</body>
+</html>
